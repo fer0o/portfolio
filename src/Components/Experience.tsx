@@ -14,6 +14,9 @@ const Experience: React.FC = () => {
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const dialogTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   const closeModal = () => {
     setSelectedItem(null)
@@ -47,13 +50,20 @@ const Experience: React.FC = () => {
       : 'Fernando-Medellin-CV-EN.pdf'
 
   useEffect(() => {
-    if (!selectedItem) return
+    const dialog = dialogRef.current
+    if (!selectedItem || !dialog) return
 
+    const trigger = dialogTriggerRef.current
+    dialog.showModal()
+    dialog.scrollTop = 0
+    closeButtonRef.current?.focus({ preventScroll: true })
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     return () => {
+      dialog.close()
       document.body.style.overflow = originalOverflow
+      trigger?.focus({ preventScroll: true })
     }
   }, [selectedItem])
 
@@ -122,7 +132,10 @@ const Experience: React.FC = () => {
   const renderCard = (item: ExperienceItem) => (
     <button
       key={item.id}
-      onClick={() => {
+      type='button'
+      aria-haspopup='dialog'
+      onClick={event => {
+        dialogTriggerRef.current = event.currentTarget
         setSelectedItem(item)
         setShowDetails(false)
       }}
@@ -267,31 +280,47 @@ const Experience: React.FC = () => {
         </div>
       </div>
 
-      {selectedItem && (
-        <div
-          className='fixed inset-0 z-50 bg-black/70 px-4 py-4 flex items-center justify-center'
-          onClick={closeModal}
-        >
-          <div
-            className={`w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border p-4 sm:p-6 relative ${
-              darkMode ? 'bg-zinc-900 border-zinc-700' : 'bg-white border-gray-200'
-            }`}
-            role='dialog'
-            aria-modal='true'
-            onClick={event => event.stopPropagation()}
-          >
-            <button
-              onClick={closeModal}
-              className='absolute top-4 right-4 text-sm underline'
-            >
-              {closeLabel}
-            </button>
-
-            <p className='text-sm text-gray-400'>{selectedItem.period[language]}</p>
-            <h3 className='text-2xl font-bold mt-1'>{selectedItem.title[language]}</h3>
-            <p className='text-sm mt-1 text-blue-500 font-semibold'>
-              {selectedItem.subtitle[language]}
-            </p>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby='experience-dialog-title'
+        className={`fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border p-4 sm:p-6 backdrop:bg-black/70 ${
+          darkMode ? 'bg-zinc-900 border-zinc-700 text-white' : 'bg-white border-gray-200 text-black'
+        }`}
+        onCancel={event => {
+          event.preventDefault()
+          closeModal()
+        }}
+        onClick={event => {
+          if (event.target !== event.currentTarget) return
+          const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect()
+          if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+            closeModal()
+          }
+        }}
+      >
+        {selectedItem && (
+          <>
+            <div className='flex items-start justify-between gap-3'>
+              <div>
+                <p className={darkMode ? 'text-sm text-gray-400' : 'text-sm text-gray-600'}>
+                  {selectedItem.period[language]}
+                </p>
+                <h3 id='experience-dialog-title' className='text-2xl font-bold mt-1'>
+                  {selectedItem.title[language]}
+                </h3>
+                <p className={`text-sm mt-1 font-semibold ${darkMode ? 'text-blue-400' : 'text-blue-700'}`}>
+                  {selectedItem.subtitle[language]}
+                </p>
+              </div>
+              <button
+                ref={closeButtonRef}
+                type='button'
+                onClick={closeModal}
+                className='min-h-11 shrink-0 rounded-md px-2 text-sm underline focus-visible:outline-2 focus-visible:outline-offset-2'
+              >
+                {closeLabel}
+              </button>
+            </div>
 
             {selectedItem.imageUrl && (
               <div className='mt-4 flex justify-center'>
@@ -311,14 +340,19 @@ const Experience: React.FC = () => {
               </div>
             )}
 
-            <p className={`mt-4 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
+            <p id='experience-dialog-description' className={`mt-4 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
               {showDetails
                 ? selectedItem.details[language]
                 : selectedItem.summary[language]}
             </p>
 
             <div className='flex gap-3 mt-6'>
-              <Button onClick={() => setShowDetails(prev => !prev)}>
+              <Button
+                type='button'
+                aria-expanded={showDetails}
+                aria-controls='experience-dialog-description'
+                onClick={() => setShowDetails(prev => !prev)}
+              >
                 {showDetails ? backLabel : seeMoreLabel}
               </Button>
             </div>
@@ -337,9 +371,9 @@ const Experience: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </dialog>
     </section>
   )
 }

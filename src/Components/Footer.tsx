@@ -34,12 +34,6 @@ const Footer: React.FC = () => {
                   : social.id}
             </a>
           ))}
-          <a
-            href='mailto:fernandomedellin.dev@gmail.com'
-            className='underline decoration-blue-500 font-semibold'
-          >
-            Email
-          </a>
         </div>
 
         <p className={darkMode ? 'text-gray-400' : 'text-gray-600'}>

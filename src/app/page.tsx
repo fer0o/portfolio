@@ -12,17 +12,22 @@ import Footer from '@/Components/Footer'
 export default function Home() {
   const { darkMode } = useGlobalContext()
 
-  const backgrounds = darkMode
-    ? '/backgrounds/dark.png'
-    : '/backgrounds/white.png'
+  const backgroundImage = darkMode
+    ? '/backgrounds/dark.webp'
+    : '/backgrounds/white.webp'
 
   return (
     <div
-      className={`min-h-screen w-full overflow-x-hidden z-0 bg-cover bg-center ${
-        darkMode ? 'text-white' : 'text-black'
+      className={`isolate min-h-screen w-full overflow-x-hidden ${
+        darkMode ? 'bg-zinc-950 text-white' : 'bg-stone-100 text-black'
       }`}
-      style={{ backgroundImage: `url(${backgrounds})` }}
     >
+      <div
+        aria-hidden='true'
+        className='pointer-events-none fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat'
+        style={{ backgroundImage: `url(${backgroundImage})` }}
+      />
+
       {/* Navbar */}
       <Navbar />
 

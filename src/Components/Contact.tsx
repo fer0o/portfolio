@@ -2,14 +2,9 @@
 import React, { FormEvent, useMemo, useState } from 'react'
 import { useGlobalContext } from '@/context/GlobalContext'
 import Button from '@/Components/botones/Button'
+import { contactFieldLimits, type ContactFormData } from '@/models/contact'
 
-type ContactFormData = {
-  name: string
-  email: string
-  subject: string
-  message: string
-  company: string
-}
+type SubmissionStatus = 'idle' | 'success' | 'invalid' | 'rateLimited' | 'error'
 
 const initialForm: ContactFormData = {
   name: '',
@@ -23,8 +18,7 @@ const Contact: React.FC = () => {
   const { darkMode, language } = useGlobalContext()
   const [formData, setFormData] = useState<ContactFormData>(initialForm)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
-  const [feedbackMessage, setFeedbackMessage] = useState('')
+  const [status, setStatus] = useState<SubmissionStatus>('idle')
 
   const copy = useMemo(
     () => ({
@@ -43,12 +37,18 @@ const Contact: React.FC = () => {
         language === 'es'
           ? 'Mensaje enviado. Gracias por contactarme.'
           : 'Message sent. Thanks for reaching out.',
+      invalid:
+        language === 'es'
+          ? 'Revisa los campos y vuelve a intentarlo.'
+          : 'Check the form fields and try again.',
+      rateLimited:
+        language === 'es'
+          ? 'Se alcanzó el límite de envíos. Intenta de nuevo en unos minutos.'
+          : 'The sending limit has been reached. Try again in a few minutes.',
       error:
         language === 'es'
           ? 'No se pudo enviar el mensaje. Intenta de nuevo.'
-          : 'Message could not be sent. Please try again.',
-      directMailLabel:
-        language === 'es' ? 'Tambien puedes escribirme a:' : 'You can also email me at:'
+          : 'Message could not be sent. Please try again.'
     }),
     [language]
   )
@@ -57,17 +57,15 @@ const Contact: React.FC = () => {
     (field: keyof ContactFormData) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setFormData(prev => ({ ...prev, [field]: event.target.value }))
-      if (status !== 'idle') {
-        setStatus('idle')
-        setFeedbackMessage('')
-      }
+      setStatus('idle')
     }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isSubmitting) return
+
     setIsSubmitting(true)
     setStatus('idle')
-    setFeedbackMessage('')
 
     try {
       const response = await fetch('/api/contact', {
@@ -78,21 +76,22 @@ const Contact: React.FC = () => {
         body: JSON.stringify(formData)
       })
 
-      const result = await response.json()
-
       if (!response.ok) {
-        throw new Error(
-          typeof result?.error === 'string' ? result.error : copy.error
-        )
+        if (response.status === 429) setStatus('rateLimited')
+        else if ([400, 413, 415].includes(response.status)) setStatus('invalid')
+        else setStatus('error')
+        return
       }
 
+      const result = await response.json()
+      if (result?.ok !== true) {
+        setStatus('error')
+        return
+      }
       setFormData(initialForm)
       setStatus('success')
-      setFeedbackMessage(copy.success)
-    } catch (error) {
+    } catch {
       setStatus('error')
-      const message = error instanceof Error ? error.message : copy.error
-      setFeedbackMessage(message)
     } finally {
       setIsSubmitting(false)
     }
@@ -114,6 +113,7 @@ const Contact: React.FC = () => {
         <input
           type='text'
           name='company'
+          maxLength={contactFieldLimits.company}
           value={formData.company}
           onChange={handleChange('company')}
           className='hidden'
@@ -128,6 +128,7 @@ const Contact: React.FC = () => {
             <input
               type='text'
               required
+              maxLength={contactFieldLimits.name}
               value={formData.name}
               onChange={handleChange('name')}
               className={`w-full rounded-md border px-3 py-2 text-sm ${
@@ -143,6 +144,7 @@ const Contact: React.FC = () => {
             <input
               type='email'
               required
+              maxLength={contactFieldLimits.email}
               value={formData.email}
               onChange={handleChange('email')}
               className={`w-full rounded-md border px-3 py-2 text-sm ${
@@ -159,6 +161,7 @@ const Contact: React.FC = () => {
           <input
             type='text'
             required
+            maxLength={contactFieldLimits.subject}
             value={formData.subject}
             onChange={handleChange('subject')}
             className={`w-full rounded-md border px-3 py-2 text-sm ${
@@ -173,6 +176,7 @@ const Contact: React.FC = () => {
           <span className='text-sm font-semibold'>{copy.message}</span>
           <textarea
             required
+            maxLength={contactFieldLimits.message}
             rows={5}
             value={formData.message}
             onChange={handleChange('message')}
@@ -188,28 +192,16 @@ const Contact: React.FC = () => {
           <Button type='submit' disabled={isSubmitting} className='w-full sm:w-auto'>
             {isSubmitting ? copy.sending : copy.submit}
           </Button>
-        </div>
-
-        {status !== 'idle' && (
           <p
-            className={`text-sm font-semibold ${
+            role='status'
+            className={`mt-3 text-sm font-semibold empty:mt-0 ${
               status === 'success' ? 'text-emerald-500' : 'text-red-500'
             }`}
           >
-            {feedbackMessage}
+            {status === 'idle' ? '' : copy[status]}
           </p>
-        )}
+        </div>
       </form>
-
-      <p className={`text-center text-sm ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-        {copy.directMailLabel}{' '}
-        <a
-          href='mailto:fernandomedellin.dev@gmail.com'
-          className='underline decoration-blue-500 font-semibold'
-        >
-          fernandomedellin.dev@gmail.com
-        </a>
-      </p>
     </div>
   )
 }

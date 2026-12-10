@@ -1,5 +1,5 @@
 'use client';
-import React, {createContext, useContext, useState} from 'react'
+import React, {createContext, useContext, useEffect, useState} from 'react'
 
 export type Language = 'es' | 'en'
 
@@ -15,6 +15,10 @@ const GlobalContext = createContext <GlobalContextType | undefined> (undefined)
 export const GlobalProvider = ( {children}: {children: React.ReactNode})=> {
     const [darkMode, setDarkMode] = useState(true)
     const [language, setLanguage] = useState<Language>('en')
+
+    useEffect(() => {
+        document.documentElement.lang = language
+    }, [language])
 
     const toggleDarkMode = () => setDarkMode(prev => !prev)
     const toggleLanguage = () =>
