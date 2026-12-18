@@ -1,8 +1,33 @@
 'use client'
 import React from 'react'
+import Image from 'next/image'
+import { Webhook } from 'lucide-react'
 import { useGlobalContext } from '@/context/GlobalContext'
 import { skillsMockData } from '@/services/skillsMockData'
-import { getButtonClassName } from '@/Components/botones/Button'
+
+const SkillIcons = ({ icons, compact = false }: { icons: string[]; compact?: boolean }) => (
+  <span className='inline-flex shrink-0 items-center gap-1.5' aria-hidden='true'>
+    {icons.map(icon => (
+      <span
+        key={icon}
+        className={`flex items-center justify-center rounded-lg border border-gray-200 bg-white ${compact ? 'size-7 p-1' : 'size-11 p-2'}`}
+      >
+        {icon === 'webhook' ? (
+          <Webhook className='size-full text-indigo-600' />
+        ) : (
+          <Image
+            src={`/skills/${icon}.svg`}
+            alt=''
+            width={compact ? 20 : 28}
+            height={compact ? 20 : 28}
+            className='size-full object-contain'
+            unoptimized
+          />
+        )}
+      </span>
+    ))}
+  </span>
+)
 
 const Skills: React.FC = () => {
   const { darkMode, language } = useGlobalContext()
@@ -18,9 +43,6 @@ const Skills: React.FC = () => {
           >
             {skillsMockData.title[language]}
           </h2>
-          <p className={darkMode ? 'text-gray-200' : 'text-gray-700'}>
-            {skillsMockData.subtitle[language]}
-          </p>
         </div>
 
         <div
@@ -38,13 +60,9 @@ const Skills: React.FC = () => {
                     : 'bg-white/90 border-gray-200'
                 }`}
               >
-                <p className='text-lg font-bold'>{skill.name}</p>
-                <p className='text-blue-500 text-sm font-semibold mt-1'>
-                  {skill.level[language]}
-                </p>
-                <p className={darkMode ? 'text-gray-300 text-sm mt-1' : 'text-gray-700 text-sm mt-1'}>
-                  {skill.years}
-                </p>
+                <SkillIcons icons={skill.icons} />
+                <p className='mt-3 text-lg font-bold'>{skill.name[language]}</p>
+                <p className='text-sm mt-2 opacity-80'>{skill.usage[language]}</p>
                 {skill.certificateId && (
                   <a
                     href={`#certificate-${skill.certificateId}`}
@@ -71,53 +89,14 @@ const Skills: React.FC = () => {
                 }`}
               >
                 <h4 className='font-semibold'>{domain.title[language]}</h4>
-                <ul className='mt-3 space-y-1.5 text-sm'>
-                  {domain.items[language].map(item => (
-                    <li key={item} className={darkMode ? 'text-gray-200' : 'text-gray-700'}>
-                      • {item}
+                <ul className='mt-3 space-y-3 text-sm'>
+                  {domain.items.map(item => (
+                    <li key={item.label.en} className={`flex flex-wrap items-center gap-2 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
+                      <SkillIcons icons={item.icons} compact />
+                      <span>{item.label[language]}</span>
                     </li>
                   ))}
                 </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className='space-y-4'>
-          <h3 className='text-lg md:text-xl font-semibold text-center'>
-            {skillsMockData.evidenceTitle[language]}
-          </h3>
-          <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
-            {skillsMockData.evidence.map(item => (
-              <article
-                key={item.id}
-                className={`rounded-lg border p-4 space-y-3 ${
-                  darkMode ? 'bg-black/30 border-gray-600' : 'bg-white/85 border-gray-200'
-                }`}
-              >
-                <h4 className='font-semibold'>{item.title[language]}</h4>
-                <div className='flex flex-wrap gap-2'>
-                  {item.stack.map(tech => (
-                    <span
-                      key={tech}
-                      className={`text-xs px-2 py-1 rounded-full border ${
-                        darkMode
-                          ? 'border-gray-500 text-gray-200'
-                          : 'border-gray-300 text-gray-700'
-                      }`}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <a
-                  href={item.href}
-                  target={item.href.startsWith('#') ? undefined : '_blank'}
-                  rel={item.href.startsWith('#') ? undefined : 'noreferrer'}
-                  className={getButtonClassName(darkMode, { size: 'sm' })}
-                >
-                  {item.cta[language]}
-                </a>
               </article>
             ))}
           </div>

@@ -8,8 +8,7 @@ import { heroTextMockData } from '@/services/heroTextMockData'
 
 const Hero: React.FC = () => {
   const { darkMode, language } = useGlobalContext()
-  // Obtener los datos del hero según el idioma
-  const { greeting, typewriterText, buttons } = heroTextMockData[language]
+  const { greeting, role, typewriterText, buttons } = heroTextMockData[language]
   const viewCvLabel = language === 'es' ? 'Ver CV' : 'View CV'
   const cvHref = language === 'es' ? '/cv/cv-es.pdf' : '/cv/cv-en.pdf'
 
@@ -87,15 +86,9 @@ const Hero: React.FC = () => {
           </h1>
         </div>
 
-        {/* typewriting */}
-        <div className='flex items-center justify-center p-3 sm:p-4 md:p-8 max-h-16 w-full max-w-[22rem] md:max-w-none md:w-96 overflow-hidden'>
-          <span
-            className={`text-base sm:text-lg md:text-2xl font-bold transition-colors duration-500 ${
-              darkMode ? 'text-yellow-400' : 'text-blue-800'
-            }`}
-          >
-            {text}
-          </span>
+        <div className='text-center space-y-2'>
+          <p className='text-lg sm:text-xl md:text-2xl font-semibold'>{role}</p>
+          <p className='min-h-6 text-sm sm:text-base opacity-80'>{text}</p>
         </div>
 
         {/* grid de los botones */}
