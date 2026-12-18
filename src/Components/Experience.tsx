@@ -1,5 +1,7 @@
 'use client'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Image from 'next/image'
 import { ChevronDown } from 'lucide-react'
 import { useGlobalContext } from '@/context/GlobalContext'
@@ -13,6 +15,7 @@ const Experience: React.FC = () => {
   const [selectedItem, setSelectedItem] = useState<ExperienceItem | null>(null)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
+  const experienceRef = useRef<HTMLElement>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -26,6 +29,40 @@ const Experience: React.FC = () => {
     () => experienceMockData.filter(item => item.view === activeView),
     [activeView]
   )
+
+  useLayoutEffect(() => {
+    const section = experienceRef.current
+    if (!section) return
+
+    gsap.registerPlugin(ScrollTrigger)
+    const media = gsap.matchMedia(section)
+
+    media.add('(prefers-reduced-motion: no-preference)', context => {
+      const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-experience-reveal]'))
+      gsap.set(cards, { opacity: 0, y: 24 })
+
+      const reveal = context.add('reveal', (elements: Element[]) => {
+        gsap.to(elements, {
+          opacity: 1,
+          y: 0,
+          duration: 0.65,
+          ease: 'power3.out',
+          stagger: 0.1,
+          overwrite: 'auto',
+          clearProps: 'opacity,transform'
+        })
+      })
+
+      ScrollTrigger.batch(cards, {
+        start: 'top 90%',
+        once: true,
+        onEnter: elements => reveal(elements),
+        onEnterBack: elements => reveal(elements)
+      })
+    })
+
+    return () => media.revert()
+  }, [activeView, language])
 
   const title = language === 'es' ? 'Experiencia' : 'Experience'
   const workLabel = language === 'es' ? 'Experiencia laboral' : 'Work'
@@ -125,73 +162,75 @@ const Experience: React.FC = () => {
   }, [updateScrollState, activeView])
 
   const renderCard = (item: ExperienceItem) => (
-    <button
-      key={item.id}
-      type='button'
-      aria-haspopup='dialog'
-      onClick={event => {
-        dialogTriggerRef.current = event.currentTarget
-        setSelectedItem(item)
-      }}
-      className={`relative hover:z-10 min-h-64 h-full w-full text-left rounded-lg border p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 flex flex-col ${
-        darkMode
-          ? 'bg-black/40 border-gray-600'
-          : 'bg-white/90 border-gray-200'
-      }`}
-    >
-      {item.imageUrl && (
-        <div className='mb-4 flex justify-center'>
-          <div
-            className={`h-14 w-14 rounded-xl border overflow-hidden flex items-center justify-center ${
-              darkMode ? 'border-gray-600 bg-white/90' : 'border-gray-300 bg-white'
-            }`}
-          >
-            <Image
-              src={item.imageUrl}
-              alt={item.title[language]}
-              width={56}
-              height={56}
-              className='h-full w-full object-contain p-2'
-            />
-          </div>
-        </div>
-      )}
-      {item.period && <p className='text-sm text-gray-400'>{item.period[language]}</p>}
-      <h3 className='text-lg font-bold mt-1'>{item.title[language]}</h3>
-      <p className='text-sm mt-1 text-blue-500 font-semibold'>
-        {item.subtitle[language]}
-      </p>
-      <p
-        className={`text-sm mt-3 ${
-          darkMode ? 'text-gray-200' : 'text-gray-700'
+    <div key={item.id} data-experience-reveal className='h-full min-w-0'>
+      <button
+        type='button'
+        aria-haspopup='dialog'
+        onClick={event => {
+          dialogTriggerRef.current = event.currentTarget
+          setSelectedItem(item)
+        }}
+        className={`relative hover:z-10 min-h-64 h-full w-full text-left rounded-lg border p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 flex flex-col ${
+          darkMode
+            ? 'bg-black/40 border-gray-600'
+            : 'bg-white/90 border-gray-200'
         }`}
       >
-        {item.summary[language]}
-      </p>
-      <div className='mt-auto pt-4'>
-        <div className='flex flex-wrap gap-2 max-h-20 overflow-y-auto no-scrollbar pr-1'>
-          {item.stack.map(tech => (
-            <span
-              key={tech}
-              className={`text-xs px-2 py-1 rounded-full border ${
-                darkMode
-                  ? 'border-gray-500 text-gray-200'
-                  : 'border-gray-300 text-gray-700'
+        {item.imageUrl && (
+          <div className='mb-4 flex justify-center'>
+            <div
+              className={`h-14 w-14 rounded-xl border overflow-hidden flex items-center justify-center ${
+                darkMode ? 'border-gray-600 bg-white/90' : 'border-gray-300 bg-white'
               }`}
             >
-              {tech}
-            </span>
-          ))}
+              <Image
+                src={item.imageUrl}
+                alt={item.title[language]}
+                width={56}
+                height={56}
+                className='h-full w-full object-contain p-2'
+              />
+            </div>
+          </div>
+        )}
+        {item.period && <p className='text-sm text-gray-400'>{item.period[language]}</p>}
+        <h3 className='text-lg font-bold mt-1'>{item.title[language]}</h3>
+        <p className='text-sm mt-1 text-blue-500 font-semibold'>
+          {item.subtitle[language]}
+        </p>
+        <p
+          className={`text-sm mt-3 ${
+            darkMode ? 'text-gray-200' : 'text-gray-700'
+          }`}
+        >
+          {item.summary[language]}
+        </p>
+        <div className='mt-auto pt-4'>
+          <div className='flex flex-wrap gap-2 max-h-20 overflow-y-auto no-scrollbar pr-1'>
+            {item.stack.map(tech => (
+              <span
+                key={tech}
+                className={`text-xs px-2 py-1 rounded-full border ${
+                  darkMode
+                    ? 'border-gray-500 text-gray-200'
+                    : 'border-gray-300 text-gray-700'
+                }`}
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+          <span className='mt-4 inline-block text-sm font-semibold underline underline-offset-4'>
+            {cardLabel}
+          </span>
         </div>
-        <span className='mt-4 inline-block text-sm font-semibold underline underline-offset-4'>
-          {cardLabel}
-        </span>
-      </div>
-    </button>
+      </button>
+    </div>
   )
 
   return (
     <section
+      ref={experienceRef}
       id='experience'
       className='w-full px-4 sm:px-6 md:px-12 lg:px-20 py-12 md:py-16'
     >
@@ -206,7 +245,7 @@ const Experience: React.FC = () => {
           </h2>
         </div>
 
-        <div className='flex flex-wrap md:flex-nowrap items-center justify-center gap-3'>
+        <div className='mx-auto grid max-w-sm grid-cols-2 gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center md:flex-nowrap'>
           <Button
             onClick={() => setActiveView('work')}
             active={activeView === 'work'}
