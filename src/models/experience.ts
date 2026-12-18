@@ -4,15 +4,20 @@ export type ExperienceView = 'work' | 'projects'
 
 export type LocalizedText = Record<Language, string>
 
-export interface ExperienceItem {
+interface ExperienceContent {
   id: string
-  view: ExperienceView
   title: LocalizedText
   subtitle: LocalizedText
-  period: LocalizedText
+  period?: LocalizedText
   summary: LocalizedText
   details: LocalizedText
   stack: string[]
   imageUrl?: string
   repoUrl?: string
+  siteUrl?: string
+}
+
+export interface ExperienceItem extends ExperienceContent {
+  view: ExperienceView
+  contributions?: ExperienceContent[]
 }

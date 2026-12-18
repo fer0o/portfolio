@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
+import { ChevronDown } from 'lucide-react'
 import { useGlobalContext } from '@/context/GlobalContext'
 import { ExperienceItem, ExperienceView } from '@/models/experience'
 import { experienceMockData } from '@/services/experienceMockData'
@@ -10,7 +11,6 @@ const Experience: React.FC = () => {
   const { darkMode, language } = useGlobalContext()
   const [activeView, setActiveView] = useState<ExperienceView>('work')
   const [selectedItem, setSelectedItem] = useState<ExperienceItem | null>(null)
-  const [showDetails, setShowDetails] = useState(false)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
@@ -20,7 +20,6 @@ const Experience: React.FC = () => {
 
   const closeModal = () => {
     setSelectedItem(null)
-    setShowDetails(false)
   }
 
   const filteredItems = useMemo(
@@ -29,16 +28,13 @@ const Experience: React.FC = () => {
   )
 
   const title = language === 'es' ? 'Experiencia' : 'Experience'
-  const subtitle =
-    language === 'es'
-      ? 'Experiencia laboral y proyectos'
-      : 'Work experience and projects'
-  const workLabel = language === 'es' ? 'Laboral' : 'Work'
-  const projectsLabel = language === 'es' ? 'Proyectos' : 'Projects'
-  const seeMoreLabel = language === 'es' ? 'Ver mas detalles' : 'See more details'
+  const workLabel = language === 'es' ? 'Experiencia laboral' : 'Work'
+  const projectsLabel = language === 'es' ? 'Proyectos personales' : 'Personal projects'
+  const contributionsLabel = language === 'es' ? 'Aportes por producto' : 'Contributions by product'
   const closeLabel = language === 'es' ? 'Cerrar' : 'Close'
-  const backLabel = language === 'es' ? 'Volver al resumen' : 'Back to summary'
   const repoLabel = language === 'es' ? 'Ver repositorio en GitHub' : 'View repository on GitHub'
+  const siteLabel = language === 'es' ? 'Ver sitio público' : 'Visit website'
+  const cardLabel = language === 'es' ? 'Ver detalles' : 'View details'
   const prevLabel = language === 'es' ? 'Anterior' : 'Previous'
   const nextLabel = language === 'es' ? 'Siguiente' : 'Next'
   const viewCvLabel = language === 'es' ? 'Ver CV' : 'View CV'
@@ -59,7 +55,6 @@ const Experience: React.FC = () => {
     closeButtonRef.current?.focus({ preventScroll: true })
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-
     return () => {
       dialog.close()
       document.body.style.overflow = originalOverflow
@@ -137,9 +132,8 @@ const Experience: React.FC = () => {
       onClick={event => {
         dialogTriggerRef.current = event.currentTarget
         setSelectedItem(item)
-        setShowDetails(false)
       }}
-      className={`relative hover:z-10 h-[390px] sm:h-[420px] md:h-[440px] w-full text-left rounded-lg border p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 flex flex-col ${
+      className={`relative hover:z-10 min-h-64 h-full w-full text-left rounded-lg border p-4 sm:p-5 shadow-lg transition hover:-translate-y-1 flex flex-col ${
         darkMode
           ? 'bg-black/40 border-gray-600'
           : 'bg-white/90 border-gray-200'
@@ -162,13 +156,13 @@ const Experience: React.FC = () => {
           </div>
         </div>
       )}
-      <p className='text-sm text-gray-400'>{item.period[language]}</p>
+      {item.period && <p className='text-sm text-gray-400'>{item.period[language]}</p>}
       <h3 className='text-lg font-bold mt-1'>{item.title[language]}</h3>
       <p className='text-sm mt-1 text-blue-500 font-semibold'>
         {item.subtitle[language]}
       </p>
       <p
-        className={`text-sm mt-3 max-h-24 overflow-hidden ${
+        className={`text-sm mt-3 ${
           darkMode ? 'text-gray-200' : 'text-gray-700'
         }`}
       >
@@ -189,6 +183,9 @@ const Experience: React.FC = () => {
             </span>
           ))}
         </div>
+        <span className='mt-4 inline-block text-sm font-semibold underline underline-offset-4'>
+          {cardLabel}
+        </span>
       </div>
     </button>
   )
@@ -207,9 +204,6 @@ const Experience: React.FC = () => {
           >
             {title}
           </h2>
-          <p className={darkMode ? 'text-gray-200' : 'text-gray-700'}>
-            {subtitle}
-          </p>
         </div>
 
         <div className='flex flex-wrap md:flex-nowrap items-center justify-center gap-3'>
@@ -240,44 +234,52 @@ const Experience: React.FC = () => {
           </a>
         </div>
 
-        <div className='flex justify-center gap-2'>
-          <Button
-            onClick={handlePrev}
-            label={prevLabel}
-            size='sm'
-            disabled={!canScrollPrev}
-            className='disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0'
-          />
-          <Button
-            onClick={handleNext}
-            label={nextLabel}
-            size='sm'
-            disabled={!canScrollNext}
-            className='disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0'
-          />
-        </div>
-
-        <div
-          ref={scrollContainerRef}
-          onScroll={updateScrollState}
-          className={`overflow-x-auto pb-2 scrollbar-thin scrollbar-track-transparent ${
-            darkMode
-              ? 'scrollbar-thumb-zinc-600'
-              : 'scrollbar-thumb-gray-300'
-          } overflow-y-visible pt-2 -mx-4 px-4 sm:mx-0 sm:px-0`}
-        >
-          <div className='flex gap-5 pr-6 snap-x snap-mandatory'>
-            {filteredItems.map(item => (
-              <div
-                key={item.id}
-                data-experience-slide
-                className='w-[16rem] min-[380px]:w-[18rem] sm:w-[320px] md:w-[340px] shrink-0 snap-start py-1'
-              >
-                {renderCard(item)}
-              </div>
-            ))}
+        {activeView === 'work' || filteredItems.length <= 2 ? (
+          <div className={`mx-auto grid gap-5 ${filteredItems.length > 1 ? 'max-w-5xl grid-cols-1 sm:grid-cols-2' : 'max-w-xl grid-cols-1'}`}>
+            {filteredItems.map(renderCard)}
           </div>
-        </div>
+        ) : filteredItems.length > 1 && (
+          <>
+            <div className='flex justify-center gap-2'>
+              <Button
+                onClick={handlePrev}
+                label={prevLabel}
+                size='sm'
+                disabled={!canScrollPrev}
+                className='disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0'
+              />
+              <Button
+                onClick={handleNext}
+                label={nextLabel}
+                size='sm'
+                disabled={!canScrollNext}
+                className='disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0'
+              />
+            </div>
+
+            <div
+              ref={scrollContainerRef}
+              onScroll={updateScrollState}
+              className={`overflow-x-auto pb-2 scrollbar-thin scrollbar-track-transparent ${
+                darkMode
+                  ? 'scrollbar-thumb-zinc-600'
+                  : 'scrollbar-thumb-gray-300'
+              } overflow-y-visible snap-x snap-mandatory pt-2 -mx-4 px-4 sm:mx-0 sm:px-0`}
+            >
+              <div className='flex gap-5 pr-6'>
+                {filteredItems.map(item => (
+                  <div
+                    key={item.id}
+                    data-experience-slide
+                    className='w-[16rem] min-[380px]:w-[18rem] sm:w-[320px] md:w-[340px] shrink-0 snap-start py-1'
+                  >
+                    {renderCard(item)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <dialog
@@ -302,9 +304,11 @@ const Experience: React.FC = () => {
           <>
             <div className='flex items-start justify-between gap-3'>
               <div>
-                <p className={darkMode ? 'text-sm text-gray-400' : 'text-sm text-gray-600'}>
-                  {selectedItem.period[language]}
-                </p>
+                {selectedItem.period && (
+                  <p className={darkMode ? 'text-sm text-gray-400' : 'text-sm text-gray-600'}>
+                    {selectedItem.period[language]}
+                  </p>
+                )}
                 <h3 id='experience-dialog-title' className='text-2xl font-bold mt-1'>
                   {selectedItem.title[language]}
                 </h3>
@@ -340,24 +344,68 @@ const Experience: React.FC = () => {
               </div>
             )}
 
-            <p id='experience-dialog-description' className={`mt-4 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
-              {showDetails
-                ? selectedItem.details[language]
-                : selectedItem.summary[language]}
+            <p className={`mt-4 whitespace-pre-line ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
+              {selectedItem.details[language]}
             </p>
 
-            <div className='flex gap-3 mt-6'>
-              <Button
-                type='button'
-                aria-expanded={showDetails}
-                aria-controls='experience-dialog-description'
-                onClick={() => setShowDetails(prev => !prev)}
-              >
-                {showDetails ? backLabel : seeMoreLabel}
-              </Button>
-            </div>
+            {!!selectedItem.contributions?.length && (
+              <section className='mt-8' aria-labelledby='experience-contributions'>
+                <h4 id='experience-contributions' className='text-lg font-semibold'>
+                  {contributionsLabel}
+                </h4>
+                <div className={`mt-3 divide-y border-y ${darkMode ? 'divide-gray-700 border-gray-700' : 'divide-gray-200 border-gray-200'}`}>
+                  {selectedItem.contributions.map(contribution => (
+                    <details key={contribution.id} className='group'>
+                      <summary className='flex cursor-pointer list-none items-start justify-between gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden'>
+                        <span className='min-w-0'>
+                          <span className='block font-semibold'>{contribution.title[language]}</span>
+                          <span className='block text-sm opacity-75'>{contribution.subtitle[language]}</span>
+                          <span className='mt-2 block text-sm'>{contribution.summary[language]}</span>
+                        </span>
+                        <ChevronDown
+                          aria-hidden='true'
+                          className='mt-1 h-4 w-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform'
+                        />
+                      </summary>
+                      <div className='space-y-3 pb-4 text-sm'>
+                        {contribution.period && <p className='opacity-75'>{contribution.period[language]}</p>}
+                        <p className='whitespace-pre-line'>{contribution.details[language]}</p>
+                        <ul className='flex flex-wrap gap-2'>
+                          {contribution.stack.map(technology => (
+                            <li key={technology} className='rounded-full border px-2 py-1 text-xs'>
+                              {technology}
+                            </li>
+                          ))}
+                        </ul>
+                        {contribution.siteUrl && (
+                          <a
+                            href={contribution.siteUrl}
+                            target='_blank'
+                            rel='noreferrer'
+                            className={getButtonClassName(darkMode, { size: 'sm' })}
+                          >
+                            {siteLabel}
+                          </a>
+                        )}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div className='mt-6 space-y-3'>
+              {selectedItem.siteUrl && (
+                <a
+                  href={selectedItem.siteUrl}
+                  target='_blank'
+                  rel='noreferrer'
+                  className={getButtonClassName(darkMode, { size: 'sm' })}
+                >
+                  {siteLabel}
+                </a>
+              )}
+
               {selectedItem.repoUrl && (
                 <div className='pt-2 border-t border-gray-500/30'>
                   <a

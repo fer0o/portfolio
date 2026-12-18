@@ -2,12 +2,13 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { GraduationCap } from 'lucide-react'
 import { useGlobalContext } from '@/context/GlobalContext'
 import { aboutTextMockData } from '@/services/aboutTextMockData'
 
 const About: React.FC = () => {
   const { language, darkMode } = useGlobalContext()
-  const { title, paragraphs } = aboutTextMockData[language]
+  const { title, paragraphs, education } = aboutTextMockData[language]
 
   return (
     <motion.section
@@ -46,25 +47,6 @@ const About: React.FC = () => {
 
         {/* Texto */}
         <div className='space-y-3.5 md:space-y-5 max-w-md md:max-w-none mx-auto'>
-          <h4
-            className={`text-lg sm:text-xl md:text-3xl font-semibold transition-colors duration-500 ${
-              darkMode ? 'text-gray-400' : 'text-black'
-            }`}
-          >
-            {language === 'en' ? (
-              <>
-                Here is a{' '}
-                <span className='underline decoration-blue-500'>little</span>{' '}
-                background
-              </>
-            ) : (
-              <>
-                Aquí hay un{' '}
-                <span className='underline decoration-blue-500'>poco</span>{' '}
-                sobre mí
-              </>
-            )}
-          </h4>
           {paragraphs.map((p, i) => (
             <p
               key={i}
@@ -75,6 +57,19 @@ const About: React.FC = () => {
               {p}
             </p>
           ))}
+          <div
+            className={`flex gap-3 items-start rounded-lg border p-4 text-left ${
+              darkMode ? 'border-gray-600 bg-black/30' : 'border-gray-200 bg-white/85'
+            }`}
+          >
+            <GraduationCap aria-hidden='true' className='mt-1 size-6 shrink-0 text-blue-500' />
+            <div className='min-w-0'>
+              <h3 className='text-sm font-semibold opacity-75'>{education.title}</h3>
+              <p className='mt-1 font-semibold'>{education.degree}</p>
+              <p className='mt-1 text-sm opacity-80'>{education.institution}</p>
+              <p className='mt-1 text-xs opacity-75'>{education.period}</p>
+            </div>
+          </div>
         </div>
       </div>
     </motion.section>

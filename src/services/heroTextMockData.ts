@@ -1,23 +1,16 @@
-import { HeroTextData } from "@/models/heroText";
+import { HeroTextData } from '@/models/heroText'
+
 export const heroTextMockData: HeroTextData = {
   es: {
-    greeting: 'Hola Soy Fernando Medellin',
-    typewriterText: [
-      'Diseñador Web',
-      'Formación en Frontend y Backend',
-      'Come, Duerme, Programa, Repite!',
-      'Creando interfaces con React'
-    ],
+    greeting: 'Hola, soy Fernando Medellín',
+    role: 'Desarrollador de software full stack',
+    typewriterText: ['Web con React y Next.js', 'APIs con Django y Node.js', 'Apps móviles con Flutter'],
     buttons: ['Experiencia', 'Proyectos', 'Sobre mí', 'Habilidades']
   },
   en: {
-    greeting: 'Hi, I’m Fernando Medellin',
-    typewriterText: [
-      'Web Designer',
-      'Trained in Frontend and Backend',
-      'Eat, Sleep, Code, Repeat!',
-      'Building interfaces with React'
-    ],
+    greeting: 'Hi, I’m Fernando Medellín',
+    role: 'Full-stack software developer',
+    typewriterText: ['Web apps with React and Next.js', 'APIs with Django and Node.js', 'Mobile apps with Flutter'],
     buttons: ['Experience', 'Projects', 'About Me', 'Skills']
   }
-};
+}
